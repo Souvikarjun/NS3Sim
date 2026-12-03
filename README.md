@@ -116,3 +116,38 @@ observe the executable's peak working set; the built-in key-buffer figure is pla
   system needs a separate group-key distribution and authenticated-encryption design.
 - The vehicle layout and propagation model are intentionally simple and are suitable for
   comparative simulation, not as a calibrated road/channel model.
+
+## ML-DSA-only variant
+
+`v2x_mldsa_wave.cc` is a separate version that sends one ML-DSA-44-signed beacon per interval.
+It does not initialize or require Falcon, SPHINCS+/SLH-DSA, or ML-KEM. Copy it into ns-3's
+`scratch/` directory. Add this executable entry to `scratch/CMakeLists.txt`, using the LibOQS
+include and library variables already configured for your build:
+
+```cmake
+build_exec(
+  EXECNAME scratch_v2x_mldsa_wave
+  SOURCE_FILES v2x_mldsa_wave.cc
+  LIBRARIES_TO_LINK
+    ${libcore}
+    ${libinternet}
+    ${libmobility}
+    ${libnetwork}
+    ${libwave}
+    ${libwifi}
+    ${OQS_LIBRARY}
+)
+
+target_include_directories(scratch_v2x_mldsa_wave PRIVATE "${OQS_INCLUDE_DIR}")
+```
+
+Build and run it from the ns-3 source directory:
+
+```sh
+./ns3 build scratch_v2x_mldsa_wave
+./ns3 run "scratch_v2x_mldsa_wave --vehicles=12 --duration=10"
+```
+
+The command-line options and defaults are the same as the multi-algorithm simulation. Results
+contain a single ML-DSA-44 row with packet delivery, signature verification, timing, and key
+storage statistics.
