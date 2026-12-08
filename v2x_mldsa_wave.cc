@@ -11,6 +11,8 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -370,6 +372,7 @@ main(int argc, char* argv[])
     double beaconInterval = 0.1;
     double radioRange = 250.0;
     double vehicleSpeed = 20.0;
+    std::string csvOutput = "results/v2x_mldsa_results.csv";
 
     CommandLine command(__FILE__);
     command.AddValue("vehicles", "Number of vehicles (minimum 2)", vehicles);
@@ -377,6 +380,7 @@ main(int argc, char* argv[])
     command.AddValue("interval", "Beacon interval in seconds", beaconInterval);
     command.AddValue("range", "Maximum 802.11p radio range in metres", radioRange);
     command.AddValue("speed", "Vehicle speed in metres per second", vehicleSpeed);
+    command.AddValue("csv", "CSV file for simulation results", csvOutput);
     command.Parse(argc, argv);
 
     if (vehicles < 2 || duration <= 1.0 || beaconInterval <= 0.0 || radioRange <= 0.0 ||
@@ -471,6 +475,38 @@ main(int argc, char* argv[])
               << static_cast<double>(g_stats.delayMaxNs) / 1e6 << ',' << averageSignMs << ','
               << averageVerifyMs << ',' << g_stats.keyGenOperations << ',' << totalKeyGenMs << ','
               << averageKeyGenMs << ',' << g_stats.keyStorageBytes << '\n';
+
+    const std::filesystem::path csvPath(csvOutput);
+    if (csvPath.has_parent_path())
+    {
+        std::error_code directoryError;
+        std::filesystem::create_directories(csvPath.parent_path(), directoryError);
+        if (directoryError)
+        {
+            NS_FATAL_ERROR("Failed to create CSV directory "
+                           << csvPath.parent_path().string() << ": " << directoryError.message());
+        }
+    }
+
+    std::ofstream csvFile(csvPath);
+    if (!csvFile)
+    {
+        NS_FATAL_ERROR("Failed to open CSV results file: " << csvOutput);
+    }
+    csvFile << "algorithm,tx,rx,delivery_pct,invalid,avg_delay_ms,max_delay_ms,"
+               "avg_sign_ms,avg_verify_ms,keygen_operations,keygen_total_ms,"
+               "keygen_avg_ms,key_storage_bytes\n"
+             << kAlgorithmName << ',' << g_stats.transmitted << ',' << g_stats.received << ','
+             << delivery << ',' << g_stats.invalid << ',' << averageDelayMs << ','
+             << static_cast<double>(g_stats.delayMaxNs) / 1e6 << ',' << averageSignMs << ','
+             << averageVerifyMs << ',' << g_stats.keyGenOperations << ',' << totalKeyGenMs << ','
+             << averageKeyGenMs << ',' << g_stats.keyStorageBytes << '\n';
+    csvFile.close();
+    if (!csvFile)
+    {
+        NS_FATAL_ERROR("Failed to write CSV results file: " << csvOutput);
+    }
+    std::cout << "CSV results written to " << csvOutput << '\n';
 
     if (g_stats.sendFailures != 0)
     {

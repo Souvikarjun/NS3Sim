@@ -150,4 +150,37 @@ Build and run it from the ns-3 source directory:
 
 The command-line options and defaults are the same as the multi-algorithm simulation. Results
 contain a single ML-DSA-44 row with packet delivery, signature verification, timing, and key
-storage statistics.
+storage statistics. By default, the row is written to `results/v2x_mldsa_results.csv`; the
+`results/` directory is created automatically when needed. Use `--csv=<path>` to choose another
+output file.
+
+For example:
+
+```sh
+./ns3 run "scratch_v2x_mldsa_wave --vehicles=12 --duration=10 --csv=results/run_12v.csv"
+```
+
+The CSV file contains a header and one result row:
+
+```csv
+algorithm,tx,rx,delivery_pct,invalid,avg_delay_ms,max_delay_ms,avg_sign_ms,avg_verify_ms,keygen_operations,keygen_total_ms,keygen_avg_ms,key_storage_bytes
+ML-DSA-44,108,576,48.48,0,1.25,4.80,0.43,0.52,12,5.16,0.43,46464
+```
+
+The example values are illustrative; each run produces measurements for the selected vehicle
+count, duration, beacon interval, radio range, and speed.
+
+- `tx`: successfully sent UDP beacons.
+- `rx`: received beacons after removing packets sent by the receiving vehicle itself.
+- `delivery_pct`: `rx / (tx * (vehicles - 1)) * 100`.
+- `invalid`: signatures that failed ML-DSA verification.
+- `avg_delay_ms` and `max_delay_ms`: average and maximum simulated network delay.
+- `avg_sign_ms` and `avg_verify_ms`: average wall-clock time for LibOQS signing and verification.
+- `keygen_operations`, `keygen_total_ms`, and `keygen_avg_ms`: vehicle keypair generation count,
+  total time, and average time.
+- `key_storage_bytes`: combined public-key and secret-key buffer storage held by the simulation.
+
+The console also prints the CSV header and row. Cryptographic timing is measured as wall-clock
+time and is not included in simulated network delay. A new run overwrites the selected CSV file,
+so use a distinct `--csv=<path>` for each configuration or experimental repetition that you want
+to preserve.
