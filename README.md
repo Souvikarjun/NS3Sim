@@ -184,3 +184,50 @@ The console also prints the CSV header and row. Cryptographic timing is measured
 time and is not included in simulated network delay. A new run overwrites the selected CSV file,
 so use a distinct `--csv=<path>` for each configuration or experimental repetition that you want
 to preserve.
+
+## Falcon-only variant
+
+`v2x_falcon_wave.cc` is a separate version that sends one Falcon-512-signed beacon per interval.
+It initializes only the Falcon-512 signature scheme and does not require ML-DSA, SPHINCS+/SLH-DSA,
+or ML-KEM. Copy it into ns-3's `scratch/` directory and add this executable entry to
+`scratch/CMakeLists.txt`:
+
+```cmake
+build_exec(
+  EXECNAME scratch_v2x_falcon_wave
+  SOURCE_FILES v2x_falcon_wave.cc
+  LIBRARIES_TO_LINK
+    ${libcore}
+    ${libinternet}
+    ${libmobility}
+    ${libnetwork}
+    ${libwave}
+    ${libwifi}
+    ${OQS_LIBRARY}
+)
+
+target_include_directories(scratch_v2x_falcon_wave PRIVATE "${OQS_INCLUDE_DIR}")
+```
+
+Build and run it from the ns-3 source directory:
+
+```sh
+./ns3 build scratch_v2x_falcon_wave
+./ns3 run "scratch_v2x_falcon_wave --vehicles=12 --duration=10"
+```
+
+The ML-DSA and Falcon variants accept the same vehicle, duration, interval, radio-range, speed,
+and `--csv=<path>` options. The Falcon variant writes its single result row by default to
+`results/v2x_falcon_results.csv`. Use `--csv=results/run_12v_falcon.csv` to select another file.
+
+Its output columns are:
+
+```csv
+algorithm,tx,rx,delivery_pct,invalid,avg_delay_ms,max_delay_ms,avg_sign_ms,avg_verify_ms,keygen_operations,keygen_total_ms,keygen_avg_ms,key_storage_bytes
+Falcon-512,108,576,48.48,0,1.25,4.80,0.43,0.52,12,5.16,0.43,26136
+```
+
+Here, `invalid` counts failed Falcon-512 signature verifications, `avg_sign_ms` and
+`avg_verify_ms` contain wall-clock LibOQS operation timings, and `key_storage_bytes` contains the
+combined Falcon public-key and secret-key storage. The result file is overwritten by a subsequent
+run that uses the same path.
