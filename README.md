@@ -231,3 +231,73 @@ Here, `invalid` counts failed Falcon-512 signature verifications, `avg_sign_ms` 
 `avg_verify_ms` contain wall-clock LibOQS operation timings, and `key_storage_bytes` contains the
 combined Falcon public-key and secret-key storage. The result file is overwritten by a subsequent
 run that uses the same path.
+
+## SPHINCS+-only variant
+
+`v2x_sphincs_wave.cc` is a separate SPHINCS+-SHA2-128f-simple signature variant. Copy it into
+ns-3's `scratch/` directory and add this executable entry to `scratch/CMakeLists.txt`:
+
+```cmake
+build_exec(
+  EXECNAME scratch_v2x_sphincs_wave
+  SOURCE_FILES v2x_sphincs_wave.cc
+  LIBRARIES_TO_LINK
+    ${libcore}
+    ${libinternet}
+    ${libmobility}
+    ${libnetwork}
+    ${libwave}
+    ${libwifi}
+    ${OQS_LIBRARY}
+)
+
+target_include_directories(scratch_v2x_sphincs_wave PRIVATE "${OQS_INCLUDE_DIR}")
+```
+
+Build and run:
+
+```sh
+./ns3 build scratch_v2x_sphincs_wave
+./ns3 run "scratch_v2x_sphincs_wave --vehicles=12 --duration=10"
+```
+
+The standalone variant accepts the same options as the ML-DSA and Falcon variants. It writes one
+SPHINCS+ result row by default to `results/v2x_sphincs_results.csv` and supports
+`--csv=<path>`.
+
+## Kyber/ML-KEM-only variant
+
+`v2x_kyber_wave.cc` is a separate ML-KEM-512 KEM variant. `ML-KEM-512` is the standardized name
+for the NIST implementation derived from the Kyber family; LibOQS exposes it under this name.
+The variant uses one group public/private keypair, measures encapsulation and decapsulation, and
+does not encrypt the telemetry.
+
+Copy it into ns-3's `scratch/` directory and add:
+
+```cmake
+build_exec(
+  EXECNAME scratch_v2x_kyber_wave
+  SOURCE_FILES v2x_kyber_wave.cc
+  LIBRARIES_TO_LINK
+    ${libcore}
+    ${libinternet}
+    ${libmobility}
+    ${libnetwork}
+    ${libwave}
+    ${libwifi}
+    ${OQS_LIBRARY}
+)
+
+target_include_directories(scratch_v2x_kyber_wave PRIVATE "${OQS_INCLUDE_DIR}")
+```
+
+Build and run:
+
+```sh
+./ns3 build scratch_v2x_kyber_wave
+./ns3 run "scratch_v2x_kyber_wave --vehicles=12 --duration=10"
+```
+
+The Kyber variant accepts the same command-line options and writes by default to
+`results/v2x_kyber_results.csv`. Its CSV columns use `avg_encap_ms` and `avg_decaps_ms` instead
+of signing and verification columns. `invalid` counts ML-KEM decapsulation API failures.
