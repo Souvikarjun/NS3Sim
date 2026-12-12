@@ -409,7 +409,7 @@ main(int argc, char* argv[])
         model->SetVelocity(Vector(vehicleSpeed, 0.0, 0.0));
     }
 
-    YansWifiChannelHelper channel = YansWifiChannelHelper::Default();
+    YansWifiChannelHelper channel;
     channel.AddPropagationLoss("ns3::RangePropagationLossModel",
                                "MaxRange",
                                DoubleValue(radioRange));
