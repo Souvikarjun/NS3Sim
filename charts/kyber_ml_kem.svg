@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="700" viewBox="0 0 1100 700">
+<rect width="100%" height="100%" fill="white"/>
+<text x="35" y="45" font-size="23" fill="#111827" text-anchor="start">Kyber/ML-KEM: execution, encapsulation and decapsulation</text>
+<text x="35" y="75" font-size="14" fill="#4b5563" text-anchor="start">Vertical bars; times are mean milliseconds across CSV rows.</text>
+<text x="35" y="125" font-size="16" fill="#111827" text-anchor="start">Crypto operation time (ms, logarithmic scale)</text>
+<line x1="100" y1="440.0" x2="650" y2="440.0" stroke="#e5e7eb"/>
+<text x="85" y="444.0" font-size="11" fill="#6b7280" text-anchor="end">0.001</text>
+<line x1="100" y1="371.2" x2="650" y2="371.2" stroke="#e5e7eb"/>
+<text x="85" y="375.2" font-size="11" fill="#6b7280" text-anchor="end">0.01</text>
+<line x1="100" y1="302.5" x2="650" y2="302.5" stroke="#e5e7eb"/>
+<text x="85" y="306.5" font-size="11" fill="#6b7280" text-anchor="end">0.1</text>
+<line x1="100" y1="233.8" x2="650" y2="233.8" stroke="#e5e7eb"/>
+<text x="85" y="237.8" font-size="11" fill="#6b7280" text-anchor="end">1</text>
+<line x1="100" y1="165.0" x2="650" y2="165.0" stroke="#e5e7eb"/>
+<text x="85" y="169.0" font-size="11" fill="#6b7280" text-anchor="end">10</text>
+<rect x="140.8" y="359.8" width="56" height="80.2" rx="3" fill="#0891b2"/>
+<text x="168.8" y="350.8" font-size="11" fill="#374151" text-anchor="middle">0.01468</text>
+<text x="168.8" y="465" font-size="11" fill="#1f2937" text-anchor="middle">Execution</text>
+<rect x="278.2" y="378.8" width="56" height="61.2" rx="3" fill="#0891b2"/>
+<text x="306.2" y="369.8" font-size="11" fill="#374151" text-anchor="middle">0.007771</text>
+<text x="306.2" y="465" font-size="11" fill="#1f2937" text-anchor="middle">Encapsulation</text>
+<rect x="415.8" y="382.3" width="56" height="57.7" rx="3" fill="#0891b2"/>
+<text x="443.8" y="373.3" font-size="11" fill="#374151" text-anchor="middle">0.006908</text>
+<text x="443.8" y="465" font-size="11" fill="#1f2937" text-anchor="middle">Decapsulation</text>
+<rect x="553.2" y="226.4" width="56" height="213.6" rx="3" fill="#0891b2"/>
+<text x="581.2" y="217.4" font-size="11" fill="#374151" text-anchor="middle">1.281</text>
+<text x="581.2" y="465" font-size="11" fill="#1f2937" text-anchor="middle">Avg keygen</text>
+<text x="735" y="125" font-size="16" fill="#111827" text-anchor="start">Key-buffer memory</text>
+<text x="878" y="168" font-size="11" fill="#6b7280" text-anchor="middle">250k B</text>
+<line x1="830" y1="180" x2="925" y2="180" stroke="#e5e7eb"/>
+<line x1="830" y1="440" x2="925" y2="440" stroke="#9ca3af"/>
+<rect x="850" y="437.5" width="56" height="2.5" rx="3" fill="#0891b2"/>
+<text x="878" y="465" font-size="11" fill="#1f2937" text-anchor="middle">2,432 B</text>
+<text x="35" y="535" font-size="12" fill="#4b5563" text-anchor="start">* Execution = avg_encap_ms + avg_decaps_ms; if one is unavailable, the plotted sum is partial.</text>
+<text x="35" y="560" font-size="12" fill="#4b5563" text-anchor="start">Memory is key_storage_bytes (persistent key buffers), not process RAM/RSS. Network delays are excluded.</text>
+</svg>

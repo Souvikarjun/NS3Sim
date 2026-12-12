@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="700" viewBox="0 0 1100 700">
+<rect width="100%" height="100%" fill="white"/>
+<text x="35" y="45" font-size="23" fill="#111827" text-anchor="start">Falcon-512: execution, signing, verification and key metrics</text>
+<text x="35" y="75" font-size="14" fill="#4b5563" text-anchor="start">Vertical bars; times are mean milliseconds across CSV rows.</text>
+<text x="35" y="125" font-size="16" fill="#111827" text-anchor="start">Crypto operation time (ms, logarithmic scale)</text>
+<line x1="100" y1="440.0" x2="650" y2="440.0" stroke="#e5e7eb"/>
+<text x="85" y="444.0" font-size="11" fill="#6b7280" text-anchor="end">0.01</text>
+<line x1="100" y1="348.3" x2="650" y2="348.3" stroke="#e5e7eb"/>
+<text x="85" y="352.3" font-size="11" fill="#6b7280" text-anchor="end">0.1</text>
+<line x1="100" y1="256.7" x2="650" y2="256.7" stroke="#e5e7eb"/>
+<text x="85" y="260.7" font-size="11" fill="#6b7280" text-anchor="end">1</text>
+<line x1="100" y1="165.0" x2="650" y2="165.0" stroke="#e5e7eb"/>
+<text x="85" y="169.0" font-size="11" fill="#6b7280" text-anchor="end">10</text>
+<rect x="140.8" y="318.4" width="56" height="121.6" rx="3" fill="#7c3aed"/>
+<text x="168.8" y="309.4" font-size="11" fill="#374151" text-anchor="middle">0.2121</text>
+<text x="168.8" y="465" font-size="11" fill="#1f2937" text-anchor="middle">Execution</text>
+<rect x="278.2" y="326.3" width="56" height="113.7" rx="3" fill="#7c3aed"/>
+<text x="306.2" y="317.3" font-size="11" fill="#374151" text-anchor="middle">0.1738</text>
+<text x="306.2" y="465" font-size="11" fill="#1f2937" text-anchor="middle">Signing</text>
+<rect x="415.8" y="386.5" width="56" height="53.5" rx="3" fill="#7c3aed"/>
+<text x="443.8" y="377.5" font-size="11" fill="#374151" text-anchor="middle">0.03833</text>
+<text x="443.8" y="465" font-size="11" fill="#1f2937" text-anchor="middle">Verification</text>
+<rect x="553.2" y="184.4" width="56" height="255.6" rx="3" fill="#7c3aed"/>
+<text x="581.2" y="175.4" font-size="11" fill="#374151" text-anchor="middle">6.147</text>
+<text x="581.2" y="465" font-size="11" fill="#1f2937" text-anchor="middle">Avg keygen</text>
+<text x="735" y="125" font-size="16" fill="#111827" text-anchor="start">Key-buffer memory</text>
+<text x="878" y="168" font-size="11" fill="#6b7280" text-anchor="middle">250k B</text>
+<line x1="830" y1="180" x2="925" y2="180" stroke="#e5e7eb"/>
+<line x1="830" y1="440" x2="925" y2="440" stroke="#9ca3af"/>
+<rect x="850" y="326.7" width="56" height="113.3" rx="3" fill="#0891b2"/>
+<text x="878" y="465" font-size="11" fill="#1f2937" text-anchor="middle">108,900 B</text>
+<text x="35" y="535" font-size="12" fill="#4b5563" text-anchor="start">* Execution = avg_encap_ms + avg_decaps_ms; if one is unavailable, the plotted sum is partial.</text>
+<text x="35" y="560" font-size="12" fill="#4b5563" text-anchor="start">Memory is key_storage_bytes (persistent key buffers), not process RAM/RSS. Network delays are excluded.</text>
+</svg>

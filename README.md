@@ -237,22 +237,39 @@ run that uses the same path.
 
 ## Plotting algorithm timings and key storage
 
-`plot_results.py` reads the result CSV and creates one SVG chart per algorithm plus a combined
-chart. It uses only Python's standard library and plots crypto operation times, key-generation
-times, and persistent key-storage bytes. Network delay and delivery fields are intentionally not
-plotted. Zero verify/decapsulation timings are treated as unavailable rather than as zero-cost
-operations.
+The `plots/` folder contains a self-contained Python script for each algorithm and two
+self-contained combined plot scripts. Each can be edited independently; the per-algorithm scripts
+do not import code from the combined plotters or from one another. They read the result CSV and
+create SVG charts using only Python's standard library. The per-algorithm scripts write their own
+SVGs, while the combined scripts write `all_algorithms.svg` and `compare_algorithms.svg`.
+Charts compare crypto operation times, average key-generation time, and persistent key-storage
+bytes. Network delay and delivery fields are intentionally not plotted. Zero
+verify/decapsulation timings are treated as unavailable rather than as zero-cost operations.
 
-Run it from the repository directory:
+Run a specific algorithm plot or the combined plots from the repository directory:
 
 ```sh
-python plot_results.py Result.csv --output-dir charts
+python plots/plot_mldsa.py Result.csv --output-dir charts
+python plots/plot_falcon.py Result.csv --output-dir charts
+python plots/plot_sphincs.py Result.csv --output-dir charts
+python plots/plot_kyber.py Result.csv --output-dir charts
+python plots/plot_all_algorithms.py Result.csv --output-dir charts
+python plots/compare_algorithms.py Result.csv --output-dir charts
 ```
 
-The default input is `Result.csv` and the default output directory is `charts/`. Positive timing
-samples and key-storage values are averaged across the matching CSV rows. The timing panel uses a
-logarithmic axis so that fast lattice operations and slower hash-based signing can be viewed
-together.
+The default input is `FixedResults.csv` and the default output directory is `charts/`. The
+SPHINCS plot also accepts SLH-DSA algorithm labels, and the Kyber plot accepts ML-KEM labels.
+Positive timing samples and key-storage values are averaged across matching CSV rows. The timing
+charts use vertical bars and a logarithmic time axis so fast lattice operations and slower
+hash-based signing can be viewed together. The comparison chart includes derived execution time,
+individual crypto-operation times, average key-generation time, and has a separate memory panel
+since milliseconds and bytes have different units.
+
+The CSV has no total execution-time column, so the charts derive average execution time as
+`avg_encap_ms + avg_decaps_ms`. For signature algorithms, these fields represent signing and
+verification; for ML-KEM, they represent encapsulation and decapsulation. If either measurement
+is unavailable, the chart marks the partial sum with an asterisk. The memory column measures
+`key_storage_bytes` (persistent key buffers), not the process's total RAM usage.
 
 ## SPHINCS+-only variant
 
