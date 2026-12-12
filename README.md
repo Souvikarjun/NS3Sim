@@ -67,7 +67,10 @@ All options are optional. Defaults and constraints:
 Vehicles begin 25 metres apart in two lanes and travel in the same direction at the configured
 speed. Each beacon interval, each vehicle broadcasts one packet for each algorithm. The packets
 share the 802.11p channel, so channel access contention and packet loss are represented by the
-ns-3 radio model. The range setting is applied through a propagation-loss model.
+ns-3 radio model. Each vehicle's first beacon is phased across one beacon interval to avoid every
+node transmitting on the same simulation tick. This reduces synchronized collisions but does not
+remove channel saturation; reduce the vehicle count or beacon rate if delivery remains low. The
+range setting is applied through a propagation-loss model.
 
 ## Results
 
@@ -231,6 +234,25 @@ Here, `invalid` counts failed Falcon-512 signature verifications, `avg_sign_ms` 
 `avg_verify_ms` contain wall-clock LibOQS operation timings, and `key_storage_bytes` contains the
 combined Falcon public-key and secret-key storage. The result file is overwritten by a subsequent
 run that uses the same path.
+
+## Plotting algorithm timings and key storage
+
+`plot_results.py` reads the result CSV and creates one SVG chart per algorithm plus a combined
+chart. It uses only Python's standard library and plots crypto operation times, key-generation
+times, and persistent key-storage bytes. Network delay and delivery fields are intentionally not
+plotted. Zero verify/decapsulation timings are treated as unavailable rather than as zero-cost
+operations.
+
+Run it from the repository directory:
+
+```sh
+python plot_results.py Result.csv --output-dir charts
+```
+
+The default input is `Result.csv` and the default output directory is `charts/`. Positive timing
+samples and key-storage values are averaged across the matching CSV rows. The timing panel uses a
+logarithmic axis so that fast lattice operations and slower hash-based signing can be viewed
+together.
 
 ## SPHINCS+-only variant
 

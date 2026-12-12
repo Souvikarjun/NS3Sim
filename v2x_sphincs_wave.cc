@@ -235,7 +235,9 @@ class SphincsBeaconApp : public Application
         m_socket->SetAllowBroadcast(true);
         m_socket->SetRecvCallback(MakeCallback(&SphincsBeaconApp::HandleRead, this));
         m_broadcast = InetSocketAddress(Ipv4Address("255.255.255.255"), kPort);
-        Simulator::Schedule(Seconds(1.0), &SphincsBeaconApp::SendBeacon, this);
+        const double phaseSeconds =
+            m_interval.GetSeconds() * static_cast<double>(m_nodeId) / m_vehicleCount;
+        Simulator::Schedule(Seconds(1.0 + phaseSeconds), &SphincsBeaconApp::SendBeacon, this);
     }
 
     void StopApplication() override

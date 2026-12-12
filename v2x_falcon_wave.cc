@@ -235,7 +235,9 @@ class FalconBeaconApp : public Application
         m_socket->SetAllowBroadcast(true);
         m_socket->SetRecvCallback(MakeCallback(&FalconBeaconApp::HandleRead, this));
         m_broadcast = InetSocketAddress(Ipv4Address("255.255.255.255"), kPort);
-        Simulator::Schedule(Seconds(1.0), &FalconBeaconApp::SendBeacon, this);
+        const double phaseSeconds =
+            m_interval.GetSeconds() * static_cast<double>(m_nodeId) / m_vehicleCount;
+        Simulator::Schedule(Seconds(1.0 + phaseSeconds), &FalconBeaconApp::SendBeacon, this);
     }
 
     void StopApplication() override
