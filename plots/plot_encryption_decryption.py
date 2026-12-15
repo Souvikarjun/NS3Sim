@@ -137,13 +137,8 @@ def render_chart(results, output_path):
             )
         svg.append(svg_text(center, plot_bottom + 28, algorithm, 12, "#1f2937", "middle"))
 
-    svg.extend(
-        [
-            svg_text(35, 680, "Operation values are the averages recorded in AVRGResults.csv.", 12, "#6b7280"),
-            "</svg>",
-        ]
-    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    svg.append("</svg>")
     output_path.write_text("\n".join(svg), encoding="utf-8")
 
 

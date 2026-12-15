@@ -114,8 +114,6 @@ def generate(csv_path, output_dir):
             f'<line x1="{storage_x - 20}" y1="{storage_bottom}" x2="{storage_x + 75}" y2="{storage_bottom}" stroke="#9ca3af"/>',
             f'<rect x="{storage_x}" y="{storage_bottom - storage_bar_height:.1f}" width="56" height="{storage_bar_height:.1f}" rx="3" fill="#0891b2"/>',
             chart_text(f"{storage_x + 28}", storage_bottom + 25, f"{storage:,.0f} B", 11, "#1f2937", "middle"),
-            chart_text(35, 535, "Total time is read from total_time; signing and verification use encryption_time and decryption_time.", 12, "#4b5563"),
-            chart_text(35, 560, "Key storage uses key_generation_byte; this is not process RAM/RSS.", 12, "#4b5563"),
             "</svg>",
         ]
     )

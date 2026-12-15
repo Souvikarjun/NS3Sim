@@ -31,6 +31,4 @@
 <line x1="830" y1="440" x2="925" y2="440" stroke="#9ca3af"/>
 <rect x="850" y="437.5" width="56" height="2.5" rx="3" fill="#0891b2"/>
 <text x="878" y="465" font-size="11" fill="#1f2937" text-anchor="middle">2,432 B</text>
-<text x="35" y="535" font-size="12" fill="#4b5563" text-anchor="start">Total time is read from total_time; encryption/decryption fields are encapsulation/decapsulation.</text>
-<text x="35" y="560" font-size="12" fill="#4b5563" text-anchor="start">Key storage uses key_generation_byte; this is not process RAM/RSS.</text>
 </svg>
