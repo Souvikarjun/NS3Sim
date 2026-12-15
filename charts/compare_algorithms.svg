@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000" viewBox="0 0 1500 1000">
 <rect width="100%" height="100%" fill="white"/>
 <text x="35" y="45" font-size="27" fill="#111827" font-weight="bold" text-anchor="start">PQC algorithm comparison</text>
-<text x="35" y="78" font-size="17" fill="#111827" font-weight="bold" text-anchor="start">Crypto execution timings (ms; logarithmic scale)</text>
-<text x="35" y="105" font-size="13" fill="#4b5563" font-weight="normal" text-anchor="start">Grouped vertical bars: execution, transmit operation, receive operation, and average key generation.</text>
+<text x="35" y="78" font-size="17" fill="#111827" font-weight="bold" text-anchor="start">Crypto timing comparison (ms; logarithmic scale)</text>
+<text x="35" y="105" font-size="13" fill="#4b5563" font-weight="normal" text-anchor="start">Grouped vertical bars use the averaged fields from AVRGResults.csv.</text>
 <rect x="35" y="132" width="14" height="14" fill="#4f46e5"/>
-<text x="56" y="144" font-size="12" fill="#1f2937" font-weight="normal" text-anchor="start">Execution (encap+decaps)</text>
+<text x="56" y="144" font-size="12" fill="#1f2937" font-weight="normal" text-anchor="start">Total time (includes keygen)</text>
 <rect x="255" y="132" width="14" height="14" fill="#2563eb"/>
-<text x="276" y="144" font-size="12" fill="#1f2937" font-weight="normal" text-anchor="start">Sign / encapsulate</text>
+<text x="276" y="144" font-size="12" fill="#1f2937" font-weight="normal" text-anchor="start">Encryption / signing</text>
 <rect x="475" y="132" width="14" height="14" fill="#059669"/>
-<text x="496" y="144" font-size="12" fill="#1f2937" font-weight="normal" text-anchor="start">Verify / decapsulate</text>
+<text x="496" y="144" font-size="12" fill="#1f2937" font-weight="normal" text-anchor="start">Decryption / verification</text>
 <rect x="735" y="132" width="14" height="14" fill="#d97706"/>
-<text x="756" y="144" font-size="12" fill="#1f2937" font-weight="normal" text-anchor="start">Avg key generation</text>
+<text x="756" y="144" font-size="12" fill="#1f2937" font-weight="normal" text-anchor="start">Key generation</text>
 <line x1="100" y1="625.0" x2="1400" y2="625.0" stroke="#e5e7eb"/>
 <text x="88" y="629.0" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="end">0.001</text>
 <line x1="100" y1="546.0" x2="1400" y2="546.0" stroke="#e5e7eb"/>
@@ -23,8 +23,8 @@
 <text x="88" y="313.0" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="end">10</text>
 <line x1="100" y1="230.0" x2="1400" y2="230.0" stroke="#e5e7eb"/>
 <text x="88" y="234.0" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="end">100</text>
-<rect x="164.6" y="532.8" width="42.0" height="92.2" rx="2" fill="#4f46e5"/>
-<text x="185.6" y="526.8" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">0.0147</text>
+<rect x="164.6" y="379.1" width="42.0" height="245.9" rx="2" fill="#4f46e5"/>
+<text x="185.6" y="373.1" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">1.3</text>
 <rect x="215.9" y="554.7" width="42.0" height="70.3" rx="2" fill="#2563eb"/>
 <text x="236.9" y="548.7" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">0.00777</text>
 <rect x="267.1" y="558.7" width="42.0" height="66.3" rx="2" fill="#059669"/>
@@ -32,9 +32,9 @@
 <rect x="318.4" y="379.5" width="42.0" height="245.5" rx="2" fill="#d97706"/>
 <text x="339.4" y="373.5" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">1.28</text>
 <text x="262.5" y="650" font-size="12" fill="#1f2937" font-weight="normal" text-anchor="middle">ML-KEM-512</text>
-<text x="262.5" y="669" font-size="10" fill="#6b7280" font-weight="normal" text-anchor="middle">3 run(s)</text>
-<rect x="489.6" y="480.0" width="42.0" height="145.0" rx="2" fill="#4f46e5"/>
-<text x="510.6" y="474.0" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">0.0684</text>
+<text x="262.5" y="669" font-size="10" fill="#6b7280" font-weight="normal" text-anchor="middle">1 run(s)</text>
+<rect x="489.6" y="464.3" width="42.0" height="160.7" rx="2" fill="#4f46e5"/>
+<text x="510.6" y="458.3" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">0.108</text>
 <rect x="540.9" y="489.2" width="42.0" height="135.8" rx="2" fill="#2563eb"/>
 <text x="561.9" y="483.2" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">0.0524</text>
 <rect x="592.1" y="529.9" width="42.0" height="95.1" rx="2" fill="#059669"/>
@@ -42,9 +42,9 @@
 <rect x="643.4" y="498.7" width="42.0" height="126.3" rx="2" fill="#d97706"/>
 <text x="664.4" y="492.7" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">0.0397</text>
 <text x="587.5" y="650" font-size="12" fill="#1f2937" font-weight="normal" text-anchor="middle">ML-DSA-44</text>
-<text x="587.5" y="669" font-size="10" fill="#6b7280" font-weight="normal" text-anchor="middle">3 run(s)</text>
-<rect x="814.6" y="441.2" width="42.0" height="183.8" rx="2" fill="#4f46e5"/>
-<text x="835.6" y="435.2" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">0.212</text>
+<text x="587.5" y="669" font-size="10" fill="#6b7280" font-weight="normal" text-anchor="middle">1 run(s)</text>
+<rect x="814.6" y="324.5" width="42.0" height="300.5" rx="2" fill="#4f46e5"/>
+<text x="835.6" y="318.5" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">6.36</text>
 <rect x="865.9" y="448.0" width="42.0" height="177.0" rx="2" fill="#2563eb"/>
 <text x="886.9" y="442.0" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">0.174</text>
 <rect x="917.1" y="499.9" width="42.0" height="125.1" rx="2" fill="#059669"/>
@@ -52,17 +52,17 @@
 <rect x="968.4" y="325.7" width="42.0" height="299.3" rx="2" fill="#d97706"/>
 <text x="989.4" y="319.7" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">6.15</text>
 <text x="912.5" y="650" font-size="12" fill="#1f2937" font-weight="normal" text-anchor="middle">Falcon-512</text>
-<text x="912.5" y="669" font-size="10" fill="#6b7280" font-weight="normal" text-anchor="middle">3 run(s)</text>
-<rect x="1139.6" y="276.3" width="42.0" height="348.7" rx="2" fill="#4f46e5"/>
-<text x="1160.6" y="270.3" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">25.9</text>
+<text x="912.5" y="669" font-size="10" fill="#6b7280" font-weight="normal" text-anchor="middle">1 run(s)</text>
+<rect x="1139.6" y="274.9" width="42.0" height="350.1" rx="2" fill="#4f46e5"/>
+<text x="1160.6" y="268.9" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">27</text>
 <rect x="1190.9" y="278.4" width="42.0" height="346.6" rx="2" fill="#2563eb"/>
 <text x="1211.9" y="272.4" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">24.4</text>
 <rect x="1242.1" y="373.9" width="42.0" height="251.1" rx="2" fill="#059669"/>
 <text x="1263.1" y="367.9" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">1.51</text>
 <rect x="1293.4" y="385.6" width="42.0" height="239.4" rx="2" fill="#d97706"/>
 <text x="1314.4" y="379.6" font-size="9" fill="#374151" font-weight="normal" text-anchor="middle">1.07</text>
-<text x="1237.5" y="650" font-size="12" fill="#1f2937" font-weight="normal" text-anchor="middle">SLH_DSA_PURE_SHA2_128F</text>
-<text x="1237.5" y="669" font-size="10" fill="#6b7280" font-weight="normal" text-anchor="middle">3 run(s)</text>
+<text x="1237.5" y="650" font-size="12" fill="#1f2937" font-weight="normal" text-anchor="middle">Sphincs</text>
+<text x="1237.5" y="669" font-size="10" fill="#6b7280" font-weight="normal" text-anchor="middle">1 run(s)</text>
 <text x="35" y="690" font-size="17" fill="#111827" font-weight="bold" text-anchor="start">Persistent key-buffer memory (bytes)</text>
 <line x1="100" y1="900" x2="1400" y2="900" stroke="#9ca3af"/>
 <rect x="232.5" y="898.3" width="60" height="1.7" rx="3" fill="#0891b2"/>
@@ -76,7 +76,7 @@
 <text x="912.5" y="920" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">Falcon-512</text>
 <rect x="1207.5" y="896.7" width="60" height="3.3" rx="3" fill="#0891b2"/>
 <text x="1237.5" y="889.7" font-size="10" fill="#374151" font-weight="normal" text-anchor="middle">4,800</text>
-<text x="1237.5" y="920" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">SLH_DSA_PURE_SHA2_128F</text>
-<text x="35" y="955" font-size="12" fill="#4b5563" font-weight="normal" text-anchor="start">* Execution = avg_encap_ms + avg_decaps_ms; if one timing is unavailable, the plotted sum is partial.</text>
-<text x="35" y="976" font-size="12" fill="#4b5563" font-weight="normal" text-anchor="start">For ML-KEM, transmit/receive operations are encapsulation/decapsulation. Memory is key_storage_bytes, not process RSS.</text>
+<text x="1237.5" y="920" font-size="11" fill="#1f2937" font-weight="normal" text-anchor="middle">Sphincs</text>
+<text x="35" y="955" font-size="12" fill="#4b5563" font-weight="normal" text-anchor="start">Total time is the total_time column, which includes operation and key-generation times.</text>
+<text x="35" y="976" font-size="12" fill="#4b5563" font-weight="normal" text-anchor="start">Key storage uses key_generation_byte; this is not process RSS. Signature algorithms sign/verify; ML-KEM encapsulates/decapsulates.</text>
 </svg>

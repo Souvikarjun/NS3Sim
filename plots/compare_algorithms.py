@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare algorithm execution, crypto-operation, key-generation, and key-storage metrics."""
+"""Compare averaged algorithm timings and key storage from AVRGResults.csv."""
 
 import argparse
 import csv
@@ -10,11 +10,12 @@ from xml.sax.saxutils import escape
 
 
 REQUIRED_FIELDS = {
-    "algorithm",
-    "avg_encap_ms",
-    "avg_decaps_ms",
-    "keygen_avg_ms",
-    "key_storage_bytes",
+    "algorithm_name",
+    "encryption_time",
+    "decryption_time",
+    "total_time",
+    "key_generation_time",
+    "key_generation_byte",
 }
 TIME_COLORS = ("#4f46e5", "#2563eb", "#059669", "#d97706")
 
@@ -26,19 +27,19 @@ def mean(values):
 def read_results(csv_path):
     grouped = defaultdict(list)
     with csv_path.open(newline="", encoding="utf-8-sig") as source:
-        reader = csv.DictReader(source)
+        reader = csv.DictReader(source, skipinitialspace=True)
         missing = REQUIRED_FIELDS.difference(reader.fieldnames or [])
         if missing:
             raise ValueError("CSV missing columns: " + ", ".join(sorted(missing)))
         for line_number, row in enumerate(reader, start=2):
-            name = (row.get("algorithm") or "").strip()
+            name = (row.get("algorithm_name") or "").strip()
             if not name:
                 continue
             try:
                 data = {
                     field: float(row[field])
                     for field in REQUIRED_FIELDS
-                    if field != "algorithm"
+                    if field != "algorithm_name"
                 }
             except (TypeError, ValueError) as error:
                 raise ValueError(f"Invalid numeric value on CSV line {line_number}") from error
@@ -48,19 +49,19 @@ def read_results(csv_path):
 
     results = {}
     for name, runs in grouped.items():
-        tx_values = [run["avg_encap_ms"] for run in runs if run["avg_encap_ms"] > 0]
-        rx_values = [run["avg_decaps_ms"] for run in runs if run["avg_decaps_ms"] > 0]
-        keygen_values = [run["keygen_avg_ms"] for run in runs if run["keygen_avg_ms"] > 0]
+        tx_values = [run["encryption_time"] for run in runs if run["encryption_time"] > 0]
+        rx_values = [run["decryption_time"] for run in runs if run["decryption_time"] > 0]
+        total_values = [run["total_time"] for run in runs if run["total_time"] > 0]
+        keygen_values = [run["key_generation_time"] for run in runs if run["key_generation_time"] > 0]
         tx_time = mean(tx_values) if tx_values else None
         rx_time = mean(rx_values) if rx_values else None
-        execution_samples = [value for value in (tx_time, rx_time) if value is not None]
+        total_time = mean(total_values) if total_values else None
         results[name] = {
             "tx": tx_time,
             "rx": rx_time,
-            "execution": sum(execution_samples) if execution_samples else None,
-            "execution_partial": bool(execution_samples) and len(execution_samples) < 2,
+            "total": total_time,
             "keygen": mean(keygen_values) if keygen_values else None,
-            "storage": mean([run["key_storage_bytes"] for run in runs]),
+            "storage": mean([run["key_generation_byte"] for run in runs]),
             "runs": len(runs),
         }
     return results
@@ -76,10 +77,10 @@ def svg_text(x, y, text, size=13, fill="#1f2937", anchor="start", weight="normal
 def render_chart(results, output_path):
     names = list(results)
     metrics = (
-        ("execution", "Execution (encap+decaps)"),
-        ("tx", "Sign / encapsulate"),
-        ("rx", "Verify / decapsulate"),
-        ("keygen", "Avg key generation"),
+        ("total", "Total time (includes keygen)"),
+        ("tx", "Encryption / signing"),
+        ("rx", "Decryption / verification"),
+        ("keygen", "Key generation"),
     )
     timed_values = [
         results[name][field]
@@ -103,8 +104,8 @@ def render_chart(results, output_path):
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
         '<rect width="100%" height="100%" fill="white"/>',
         svg_text(35, 45, "PQC algorithm comparison", 27, "#111827", weight="bold"),
-        svg_text(35, 78, "Crypto execution timings (ms; logarithmic scale)", 17, "#111827", weight="bold"),
-        svg_text(35, 105, "Grouped vertical bars: execution, transmit operation, receive operation, and average key generation.", 13, "#4b5563"),
+        svg_text(35, 78, "Crypto timing comparison (ms; logarithmic scale)", 17, "#111827", weight="bold"),
+        svg_text(35, 105, "Grouped vertical bars use the averaged fields from AVRGResults.csv.", 13, "#4b5563"),
     ]
 
     legend_x = 35
@@ -139,8 +140,7 @@ def render_chart(results, output_path):
                 f'<rect x="{x:.1f}" y="{y:.1f}" width="{bar_width:.1f}" '
                 f'height="{bar_height:.1f}" rx="2" fill="{TIME_COLORS[metric_index]}"/>'
             )
-            suffix = "*" if field == "execution" and results[name]["execution_partial"] else ""
-            svg.append(svg_text(f"{x + bar_width / 2:.1f}", f"{max(plot_top - 5, y - 6):.1f}", f"{value:.3g}{suffix}", 9, "#374151", "middle"))
+            svg.append(svg_text(f"{x + bar_width / 2:.1f}", f"{max(plot_top - 5, y - 6):.1f}", f"{value:.3g}", 9, "#374151", "middle"))
         svg.append(svg_text(f"{group_center:.1f}", plot_bottom + 25, name, 12, "#1f2937", "middle"))
         svg.append(svg_text(f"{group_center:.1f}", plot_bottom + 44, f"{results[name]['runs']} run(s)", 10, "#6b7280", "middle"))
 
@@ -166,8 +166,8 @@ def render_chart(results, output_path):
 
     svg.extend(
         [
-            svg_text(35, 955, "* Execution = avg_encap_ms + avg_decaps_ms; if one timing is unavailable, the plotted sum is partial.", 12, "#4b5563"),
-            svg_text(35, 976, "For ML-KEM, transmit/receive operations are encapsulation/decapsulation. Memory is key_storage_bytes, not process RSS.", 12, "#4b5563"),
+            svg_text(35, 955, "Total time is the total_time column, which includes operation and key-generation times.", 12, "#4b5563"),
+            svg_text(35, 976, "Key storage uses key_generation_byte; this is not process RSS. Signature algorithms sign/verify; ML-KEM encapsulates/decapsulates.", 12, "#4b5563"),
             "</svg>",
         ]
     )
@@ -177,7 +177,7 @@ def render_chart(results, output_path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("csv_file", nargs="?", type=Path, default=Path("FixedResults.csv"))
+    parser.add_argument("csv_file", nargs="?", type=Path, default=Path("AVRGResults.csv"))
     parser.add_argument("--output-dir", type=Path, default=Path("charts"))
     args = parser.parse_args()
     try:

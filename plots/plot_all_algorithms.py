@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate time-and-key-storage SVG charts from the simulation results CSV."""
+"""Generate time-and-key-storage SVG charts from AVRGResults.csv."""
 
 import argparse
 import csv
@@ -10,39 +10,45 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 
-TIME_FIELDS = ("avg_encap_ms", "avg_decaps_ms", "keygen_avg_ms")
+TIME_FIELDS = (
+    "encryption_time",
+    "decryption_time",
+    "total_time",
+    "key_generation_time",
+)
 
 
 def load_results(csv_path):
     grouped = defaultdict(list)
     required = {
-        "algorithm",
-        "avg_decaps_ms",
-        "avg_encap_ms",
-        "keygen_avg_ms",
-        "key_storage_bytes",
+        "algorithm_name",
+        "encryption_time",
+        "decryption_time",
+        "total_time",
+        "key_generation_time",
+        "key_generation_byte",
     }
 
     with csv_path.open(newline="", encoding="utf-8-sig") as csv_file:
-        reader = csv.DictReader(csv_file)
+        reader = csv.DictReader(csv_file, skipinitialspace=True)
         missing = required.difference(reader.fieldnames or [])
         if missing:
             raise ValueError("CSV is missing required columns: " + ", ".join(sorted(missing)))
 
         for row in reader:
-            if not row.get("algorithm"):
+            if not row.get("algorithm_name"):
                 continue
             try:
                 values = {
                     field: float(row[field])
                     for field in required
-                    if field != "algorithm"
+                    if field != "algorithm_name"
                 }
             except (TypeError, ValueError) as error:
                 raise ValueError(
                     "Invalid numeric value on CSV line " + str(reader.line_num)
                 ) from error
-            grouped[row["algorithm"].strip()].append(values)
+            grouped[row["algorithm_name"].strip()].append(values)
 
     if not grouped:
         raise ValueError("No algorithm result rows were found in " + str(csv_path))
@@ -51,8 +57,8 @@ def load_results(csv_path):
     for algorithm, runs in grouped.items():
         results[algorithm] = {
             "runs": len(runs),
-            "key_storage_bytes": mean(
-                run["key_storage_bytes"] for run in runs
+            "key_generation_byte": mean(
+                run["key_generation_byte"] for run in runs
             ),
         }
         for field in TIME_FIELDS:
@@ -69,20 +75,10 @@ def mean(values):
 def time_rows(results, algorithms):
     rows = []
     for algorithm in algorithms:
-        encap = results[algorithm]["avg_encap_ms"]
-        decaps = results[algorithm]["avg_decaps_ms"]
-        execution_samples = [value for value in (encap, decaps) if value is not None]
-        if execution_samples:
-            rows.append(
-                (algorithm, "execution", sum(execution_samples), len(execution_samples) < 2)
-            )
-        if encap is not None:
-            rows.append((algorithm, "tx", encap, False))
-        if decaps is not None:
-            rows.append((algorithm, "rx", decaps, False))
-        keygen = results[algorithm]["keygen_avg_ms"]
-        if keygen is not None:
-            rows.append((algorithm, "keygen average per keypair", keygen, False))
+        for field in TIME_FIELDS:
+            value = results[algorithm][field]
+            if value is not None:
+                rows.append((algorithm, field, value, False))
     return rows
 
 
@@ -127,18 +123,18 @@ def render_chart(output_path, results, algorithms, title):
         svg_text(
             35,
             73,
-            "Mean of available CSV samples; times are milliseconds; network-delay columns are excluded.",
+            "Averaged input values; times are milliseconds; network-delay columns are excluded.",
             13,
             "#4b5563",
         ),
-        svg_text(35, 105, "Grouped vertical bars; execution (encap + decaps), operation times, and average key generation.", 13, "#4b5563"),
+        svg_text(35, 105, "Grouped vertical bars; total time, operation times, and key-generation time.", 13, "#4b5563"),
     ]
 
     legend = (
-        ("execution", "Execution (encap+decaps)", "#4f46e5"),
-        ("tx", "Sign / encapsulate", "#2563eb"),
-        ("rx", "Verify / decapsulate", "#059669"),
-        ("keygen average per keypair", "Avg key generation", "#d97706"),
+        ("total_time", "Total time (includes keygen)", "#4f46e5"),
+        ("encryption_time", "Encryption / signing", "#2563eb"),
+        ("decryption_time", "Decryption / verification", "#059669"),
+        ("key_generation_time", "Key generation", "#d97706"),
     )
     legend_x = 35
     for _, label, color in legend:
@@ -172,8 +168,7 @@ def render_chart(output_path, results, algorithms, title):
             matching = row_lookup.get((algorithm, metric))
             x = first_x + metric_index * (bar_width + gap)
             if matching is None:
-                if metric == "rx":
-                    svg.append(svg_text(x + bar_width / 2, plot_bottom - 9, "n/a", 9, "#6b7280", anchor="middle"))
+                svg.append(svg_text(x + bar_width / 2, plot_bottom - 9, "n/a", 9, "#6b7280", anchor="middle"))
                 continue
             value, partial = matching
             ratio = (math.log10(value) - log_min) / (log_max - log_min)
@@ -183,20 +178,19 @@ def render_chart(output_path, results, algorithms, title):
                 f'<rect x="{x:.1f}" y="{y:.1f}" width="{bar_width:.1f}" '
                 f'height="{bar_height:.1f}" rx="2" fill="{color_by_label[metric]}"/>'
             )
-            suffix = "*" if metric == "execution" and partial else ""
-            svg.append(svg_text(x + bar_width / 2, max(plot_top - 5, y - 6), f"{value:.3g}{suffix}", 9, "#374151", anchor="middle"))
+            svg.append(svg_text(x + bar_width / 2, max(plot_top - 5, y - 6), f"{value:.3g}", 9, "#374151", anchor="middle"))
         svg.append(svg_text(center, plot_bottom + 25, algorithm, 12, "#1f2937", anchor="middle"))
 
     mem_top, mem_bottom = 730, 900
     mem_height = mem_bottom - mem_top
-    storage_max = max(results[algorithm]["key_storage_bytes"] for algorithm in algorithms) or 1
+    storage_max = max(results[algorithm]["key_generation_byte"] for algorithm in algorithms) or 1
     svg.extend([
-        svg_text(35, 690, "Persistent key-buffer memory (bytes)", 17, "#111827", "bold"),
+        svg_text(35, 690, "Key storage (bytes)", 17, "#111827", "bold"),
         f'<line x1="{plot_left}" y1="{mem_bottom}" x2="{plot_right}" y2="{mem_bottom}" stroke="#9ca3af"/>',
     ])
     for index, algorithm in enumerate(algorithms):
         center = plot_left + group_width * (index + 0.5)
-        value = results[algorithm]["key_storage_bytes"]
+        value = results[algorithm]["key_generation_byte"]
         bar_height = min(value / storage_max * mem_height, mem_height)
         svg.append(
             f'<rect x="{center - 30:.1f}" y="{mem_bottom - bar_height:.1f}" '
@@ -205,7 +199,8 @@ def render_chart(output_path, results, algorithms, title):
         svg.append(svg_text(center, mem_bottom - bar_height - 7, fmt_number(value), 10, "#374151", anchor="middle"))
         svg.append(svg_text(center, mem_bottom + 20, algorithm, 11, "#1f2937", anchor="middle"))
 
-    svg.append(svg_text(35, 955, "* Execution = avg_encap_ms + avg_decaps_ms; if one timing is unavailable, the plotted sum is partial.", 12, "#6b7280"))
+    svg.append(svg_text(35, 955, "Total time is the total_time column and includes operation times plus key-generation time.", 12, "#6b7280"))
+    svg.append(svg_text(35, 975, "Key storage bytes use key_generation_byte; this is not process RSS.", 12, "#6b7280"))
     svg.append("</svg>")
     output_path.write_text("\n".join(svg), encoding="utf-8")
 
@@ -231,8 +226,8 @@ def main(algorithm_key=None):
         "csv_file",
         nargs="?",
         type=Path,
-        default=Path("FixedResults.csv"),
-        help="Input results CSV (default: FixedResults.csv)",
+        default=Path("AVRGResults.csv"),
+        help="Input averaged results CSV (default: AVRGResults.csv)",
     )
     parser.add_argument(
         "--output-dir",

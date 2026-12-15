@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independently plot Kyber/ML-KEM timings and key storage from a results CSV."""
+"""Independently plot Kyber/ML-KEM timings and key storage from AVRGResults.csv."""
 
 import argparse
 import csv
@@ -16,19 +16,20 @@ def mean(values):
 def load_rows(csv_path):
     rows = []
     with csv_path.open(newline="", encoding="utf-8-sig") as source:
-        reader = csv.DictReader(source)
+        reader = csv.DictReader(source, skipinitialspace=True)
         required = {
-            "algorithm",
-            "avg_decaps_ms",
-            "avg_encap_ms",
-            "keygen_avg_ms",
-            "key_storage_bytes",
+            "algorithm_name",
+            "encryption_time",
+            "decryption_time",
+            "total_time",
+            "key_generation_time",
+            "key_generation_byte",
         }
         missing = required.difference(reader.fieldnames or [])
         if missing:
             raise ValueError("CSV missing columns: " + ", ".join(sorted(missing)))
         for row in reader:
-            algorithm = re.sub(r"[^A-Z0-9]", "", row["algorithm"].upper())
+            algorithm = re.sub(r"[^A-Z0-9]", "", row["algorithm_name"].strip().upper())
             if "KYBER" in algorithm or "MLKEM" in algorithm:
                 rows.append(row)
     if not rows:
@@ -45,24 +46,23 @@ def chart_text(x, y, value, size=13, fill="#1f2937", anchor="start"):
 
 def generate(csv_path, output_dir):
     rows = load_rows(csv_path)
-    tx_values = [float(row["avg_encap_ms"]) for row in rows if float(row["avg_encap_ms"]) > 0]
-    rx_values = [float(row["avg_decaps_ms"]) for row in rows if float(row["avg_decaps_ms"]) > 0]
-    keygen_values = [float(row["keygen_avg_ms"]) for row in rows if float(row["keygen_avg_ms"]) > 0]
+    tx_values = [float(row["encryption_time"]) for row in rows if float(row["encryption_time"]) > 0]
+    rx_values = [float(row["decryption_time"]) for row in rows if float(row["decryption_time"]) > 0]
+    total_values = [float(row["total_time"]) for row in rows if float(row["total_time"]) > 0]
+    keygen_values = [float(row["key_generation_time"]) for row in rows if float(row["key_generation_time"]) > 0]
     tx_time = mean(tx_values) if tx_values else None
     rx_time = mean(rx_values) if rx_values else None
     keygen_time = mean(keygen_values) if keygen_values else None
-    storage = mean([float(row["key_storage_bytes"]) for row in rows])
-    if tx_time is None and rx_time is None and keygen_time is None:
+    total_time = mean(total_values) if total_values else None
+    storage = mean([float(row["key_generation_byte"]) for row in rows])
+    if total_time is None and tx_time is None and rx_time is None and keygen_time is None:
         raise ValueError("No positive timing measurements found for Kyber/ML-KEM")
 
-    execution_samples = [value for value in (tx_time, rx_time) if value is not None]
-    execution_time = sum(execution_samples) if execution_samples else None
-    execution_is_partial = bool(execution_samples) and len(execution_samples) < 2
     times = [
-        ("Execution*" if execution_is_partial else "Execution", execution_time),
+        ("Total time", total_time),
         ("Encapsulation", tx_time),
         ("Decapsulation", rx_time),
-        ("Avg keygen", keygen_time),
+        ("Key generation", keygen_time),
     ]
     positive_times = [value for _, value in times if value is not None and value > 0]
 
@@ -80,8 +80,8 @@ def generate(csv_path, output_dir):
     svg = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
         '<rect width="100%" height="100%" fill="white"/>',
-        chart_text(35, 45, "Kyber/ML-KEM: execution, encapsulation and decapsulation", 23, "#111827"),
-        chart_text(35, 75, "Vertical bars; times are mean milliseconds across CSV rows.", 14, "#4b5563"),
+        chart_text(35, 45, "Kyber/ML-KEM: total time, encapsulation and decapsulation", 23, "#111827"),
+        chart_text(35, 75, "Times are milliseconds; total_time includes encapsulation, decapsulation and key generation.", 14, "#4b5563"),
         chart_text(35, 125, "Crypto operation time (ms, logarithmic scale)", 16, "#111827"),
     ]
     for power in range(min_power, max_power + 1):
@@ -108,14 +108,14 @@ def generate(csv_path, output_dir):
     storage_x = 850
     svg.extend(
         [
-            chart_text(735, 125, "Key-buffer memory", 16, "#111827"),
+            chart_text(735, 125, "Key storage", 16, "#111827"),
             chart_text(f"{storage_x + 28}", storage_top - 12, "250k B", 11, "#6b7280", "middle"),
             f'<line x1="{storage_x - 20}" y1="{storage_top}" x2="{storage_x + 75}" y2="{storage_top}" stroke="#e5e7eb"/>',
             f'<line x1="{storage_x - 20}" y1="{storage_bottom}" x2="{storage_x + 75}" y2="{storage_bottom}" stroke="#9ca3af"/>',
             f'<rect x="{storage_x}" y="{storage_bottom - storage_bar_height:.1f}" width="56" height="{storage_bar_height:.1f}" rx="3" fill="#0891b2"/>',
             chart_text(f"{storage_x + 28}", storage_bottom + 25, f"{storage:,.0f} B", 11, "#1f2937", "middle"),
-            chart_text(35, 535, "* Execution = avg_encap_ms + avg_decaps_ms; if one is unavailable, the plotted sum is partial.", 12, "#4b5563"),
-            chart_text(35, 560, "Memory is key_storage_bytes (persistent key buffers), not process RAM/RSS. Network delays are excluded.", 12, "#4b5563"),
+            chart_text(35, 535, "Total time is read from total_time; encryption/decryption fields are encapsulation/decapsulation.", 12, "#4b5563"),
+            chart_text(35, 560, "Key storage uses key_generation_byte; this is not process RAM/RSS.", 12, "#4b5563"),
             "</svg>",
         ]
     )
@@ -127,7 +127,7 @@ def generate(csv_path, output_dir):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("csv_file", nargs="?", type=Path, default=Path("FixedResults.csv"))
+    parser.add_argument("csv_file", nargs="?", type=Path, default=Path("AVRGResults.csv"))
     parser.add_argument("--output-dir", type=Path, default=Path("charts"))
     args = parser.parse_args()
     try:

@@ -237,39 +237,36 @@ run that uses the same path.
 
 ## Plotting algorithm timings and key storage
 
-The `plots/` folder contains a self-contained Python script for each algorithm and two
-self-contained combined plot scripts. Each can be edited independently; the per-algorithm scripts
-do not import code from the combined plotters or from one another. They read the result CSV and
-create SVG charts using only Python's standard library. The per-algorithm scripts write their own
-SVGs, while the combined scripts write `all_algorithms.svg` and `compare_algorithms.svg`.
-Charts compare crypto operation times, average key-generation time, and persistent key-storage
-bytes. Network delay and delivery fields are intentionally not plotted. Zero
-verify/decapsulation timings are treated as unavailable rather than as zero-cost operations.
+The `plots/` folder contains a self-contained Python script for each algorithm and three combined
+plot scripts. They read `AVRGResults.csv` and create SVG charts using only Python's standard
+library. The per-algorithm scripts write their own SVGs, while the combined scripts write
+`all_algorithms.svg`, `compare_algorithms.svg`, and `encryption_decryption_comparison.svg`.
+Charts use the averaged operation times, total time, key-generation time, and key-storage bytes
+from `AVRGResults.csv`.
 
 Run a specific algorithm plot or the combined plots from the repository directory:
 
 ```sh
-python plots/plot_mldsa.py Result.csv --output-dir charts
-python plots/plot_falcon.py Result.csv --output-dir charts
-python plots/plot_sphincs.py Result.csv --output-dir charts
-python plots/plot_kyber.py Result.csv --output-dir charts
-python plots/plot_all_algorithms.py Result.csv --output-dir charts
-python plots/compare_algorithms.py Result.csv --output-dir charts
+python plots/plot_mldsa.py --output-dir charts
+python plots/plot_falcon.py --output-dir charts
+python plots/plot_sphincs.py --output-dir charts
+python plots/plot_kyber.py --output-dir charts
+python plots/plot_all_algorithms.py --output-dir charts
+python plots/compare_algorithms.py --output-dir charts
+python plots/plot_encryption_decryption.py --output-dir charts
 ```
 
-The default input is `FixedResults.csv` and the default output directory is `charts/`. The
-SPHINCS plot also accepts SLH-DSA algorithm labels, and the Kyber plot accepts ML-KEM labels.
-Positive timing samples and key-storage values are averaged across matching CSV rows. The timing
-charts use vertical bars and a logarithmic time axis so fast lattice operations and slower
-hash-based signing can be viewed together. The comparison chart includes derived execution time,
-individual crypto-operation times, average key-generation time, and has a separate memory panel
-since milliseconds and bytes have different units.
+The default input is `AVRGResults.csv` and the default output directory is `charts/`. Pass a
+different CSV path as the first argument to any script if needed. The SPHINCS plot also accepts
+SLH-DSA algorithm labels, and the Kyber plot accepts ML-KEM labels.
 
-The CSV has no total execution-time column, so the charts derive average execution time as
-`avg_encap_ms + avg_decaps_ms`. For signature algorithms, these fields represent signing and
-verification; for ML-KEM, they represent encapsulation and decapsulation. If either measurement
-is unavailable, the chart marks the partial sum with an asterisk. The memory column measures
-`key_storage_bytes` (persistent key buffers), not the process's total RAM usage.
+The averaged CSV columns are `algorithm_name`, `encryption_time`, `decryption_time`, `total_time`,
+`key_generation_time`, and `key_generation_byte`. `total_time` already includes the encryption/
+signing time, decryption/verification time, and key-generation time; it is plotted as-is rather
+than calculated again. For signature algorithms the encryption/decryption-named fields represent
+signing and verification; for ML-KEM they represent encapsulation and decapsulation.
+`key_generation_byte` contains the key-storage byte count, not total process RAM/RSS. Times are
+shown in milliseconds; the combined timing plots use a logarithmic scale.
 
 ## SPHINCS+-only variant
 
